@@ -32,9 +32,12 @@ export async function getTasks(req, res) {
   const sortDirection =
     order === 'asc' ? 1 : order === 'desc' ? -1 : defaultOrder;
 
-  const tasks = await Task.find(filter)
-    .sort({ [sortField]: sortDirection, createdAt: -1 })
-    .lean();
+  const sortOptions = { [sortField]: sortDirection };
+  if (sortField !== 'createdAt') {
+    sortOptions.createdAt = -1;
+  }
+
+  const tasks = await Task.find(filter).sort(sortOptions).lean();
 
   res.status(200).json({
     success: true,

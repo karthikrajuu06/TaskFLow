@@ -172,6 +172,47 @@ describe('TaskFlow Backend API', () => {
     }
   });
 
+  it('sorts tasks by createdAt ascending and descending', async () => {
+    const tag = `__SortTest_${Date.now()}__`;
+    const firstRes = await fetch(`${baseUrl}/api/tasks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: `${tag}_First` }),
+    });
+    const first = (await firstRes.json()).data;
+    createdIds.push(first._id);
+
+    await new Promise((r) => setTimeout(r, 25));
+
+    const secondRes = await fetch(`${baseUrl}/api/tasks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: `${tag}_Second` }),
+    });
+    const second = (await secondRes.json()).data;
+    createdIds.push(second._id);
+
+    const ascRes = await fetch(
+      `${baseUrl}/api/tasks?search=${encodeURIComponent(tag)}&sortBy=createdAt&order=asc`
+    );
+    const ascBody = await ascRes.json();
+    assert.equal(ascRes.status, 200);
+    assert.deepEqual(
+      ascBody.data.map((t) => t._id),
+      [first._id, second._id]
+    );
+
+    const descRes = await fetch(
+      `${baseUrl}/api/tasks?search=${encodeURIComponent(tag)}&sortBy=createdAt&order=desc`
+    );
+    const descBody = await descRes.json();
+    assert.equal(descRes.status, 200);
+    assert.deepEqual(
+      descBody.data.map((t) => t._id),
+      [second._id, first._id]
+    );
+  });
+
   it('returns 404 for unknown routes', async () => {
     const res = await fetch(`${baseUrl}/api/nonexistent`);
     assert.equal(res.status, 404);

@@ -12,11 +12,11 @@ Individuals and small teams often struggle to track daily priorities, deadlines,
 
 ## 2. Features
 
-- **Dashboard Summary Cards:** Real-time counts for **Total**, **Pending**, **In Progress**, and **Completed** tasks powered by MongoDB aggregation.
-- **Full Task CRUD:** Create, view, edit, and delete tasks with confirmation before destructive actions.
+- **Dashboard Summary Cards & Completion Meter:** Real-time counts (and percentage share) for **Total**, **Pending**, **In Progress**, and **Completed** tasks powered by MongoDB aggregation, plus a live completion-rate progress bar.
+- **Full Task CRUD & 1-Click Status Cycling:** Create, view, edit, and delete tasks with confirmation before destructive actions, plus 1-click status cycling (`Pending` → `In Progress` → `Completed`).
 - **Rich Task Metadata:** Title (required), description, priority (`Low`, `Medium`, `High`), status (`Pending`, `In Progress`, `Completed`), due date (with overdue indicator), and automatic `createdAt` / `updatedAt` timestamps.
-- **Search, Filter & Sort:** Case-insensitive title search, status filter, priority filter, sorting by creation date or due date, and a one-click **Clear Filters** action.
-- **Responsive SaaS UI:** Sidebar navigation (collapsible drawer on mobile), loading indicators, empty states, error recovery, toast notifications, and keyboard-accessible modals (`Escape` to close).
+- **Search, Filter, Sort & Dual Views:** Case-insensitive title search, status filter, priority filter, sorting by creation date or due date, one-click **Clear Filters**, and a **Card / Table** layout switcher.
+- **Responsive Bento-Studio UI:** Floating sidebar rail (collapsible drawer on mobile), loading indicators, empty states, error recovery, toast notifications, and keyboard-accessible modals (`Escape` to close).
 
 ---
 
@@ -114,7 +114,7 @@ TaskFlow/
 
 ```bash
 # 1. Clone the repository
-git clone <your-github-repo-url>
+git clone https://github.com/karthikrajuu06/TaskFLow.git
 cd TaskFlow
 
 # 2. Install backend dependencies
@@ -236,13 +236,14 @@ Base URL: `http://localhost:5000/api`
 ```bash
 npm --prefix server test
 ```
-**Observed Results:** `6/6` tests passing against MongoDB Atlas:
+**Observed Results:** `7/7` tests passing against MongoDB Atlas:
 1. `connectDB` rejects missing `MONGODB_URI` cleanly.
 2. `GET /api/health` returns `200`.
 3. `POST /api/tasks` rejects invalid payloads (`400`).
 4. Full CRUD lifecycle (`POST` → `GET` → `GET ?search&filter&sort` → `GET /stats` → `PUT` → `DELETE`).
 5. Invalid ObjectIds return `400` and missing IDs return `404`.
-6. Unknown routes return `404`.
+6. Sorting by `createdAt` ascending (`Oldest Created`) and descending (`Newest Created`) returns tasks in expected chronological order.
+7. Unknown routes return `404`.
 
 ### Frontend Lint & Production Build
 ```bash
