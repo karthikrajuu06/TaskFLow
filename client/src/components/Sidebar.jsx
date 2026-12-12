@@ -21,6 +21,9 @@ export default function Sidebar({
     Completed: stats.completed,
   };
 
+  const completionPct =
+    stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+
   return (
     <>
       {isOpen && (
@@ -41,7 +44,7 @@ export default function Sidebar({
             </div>
             <div>
               <span className="brand-name">TaskFlow</span>
-              <span className="brand-tag">Workspace</span>
+              <span className="brand-tag">Studio Workspace</span>
             </div>
           </div>
           <button
@@ -54,8 +57,24 @@ export default function Sidebar({
           </button>
         </div>
 
+        <div className="progress-widget" aria-label="Completion progress">
+          <div className="progress-widget-top">
+            <span className="progress-label">Completion Rate</span>
+            <span className="progress-pct">{completionPct}%</span>
+          </div>
+          <div className="progress-track">
+            <div
+              className="progress-fill"
+              style={{ width: `${completionPct}%` }}
+            />
+          </div>
+          <p className="progress-caption">
+            {stats.completed} of {stats.total} tasks completed
+          </p>
+        </div>
+
         <nav className="sidebar-nav">
-          <p className="nav-section-label">Views</p>
+          <p className="nav-section-label">Task Views</p>
           {NAV_ITEMS.map(({ label, status, icon: Icon }) => {
             const isActive = activeStatus === status;
             return (
@@ -79,8 +98,11 @@ export default function Sidebar({
         </nav>
 
         <div className="sidebar-footer">
-          <p className="sidebar-footer-title">TaskFlow v1.0</p>
-          <p className="sidebar-footer-sub">MERN Stack Assessment</p>
+          <span className="status-dot" aria-hidden="true" />
+          <div>
+            <p className="sidebar-footer-title">MongoDB Atlas</p>
+            <p className="sidebar-footer-sub">Connected · TaskFlow v1.0</p>
+          </div>
         </div>
       </aside>
     </>

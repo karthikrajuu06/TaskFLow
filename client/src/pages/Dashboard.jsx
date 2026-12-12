@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu, Plus } from 'lucide-react';
+import { LayoutGrid, List, Menu, Plus } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
 import FilterBar from '../components/FilterBar';
 import Sidebar from '../components/Sidebar';
@@ -7,6 +7,12 @@ import StatsCards from '../components/StatsCards';
 import TaskList from '../components/TaskList';
 import TaskModal from '../components/TaskModal';
 import { useTasks } from '../hooks/useTasks';
+
+const NEXT_STATUS = {
+  Pending: 'In Progress',
+  'In Progress': 'Completed',
+  Completed: 'Pending',
+};
 
 export default function Dashboard({ onNotify }) {
   const {
@@ -25,6 +31,7 @@ export default function Dashboard({ onNotify }) {
   } = useTasks();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('grid');
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [deletingTask, setDeletingTask] = useState(null);
@@ -46,6 +53,16 @@ export default function Dashboard({ onNotify }) {
     } else {
       await createTask(payload);
       onNotify('Task created successfully.', 'success');
+    }
+  };
+
+  const handleCycleStatus = async (task) => {
+    const nextStatus = NEXT_STATUS[task.status] || 'Pending';
+    try {
+      await updateTask(task._id, { status: nextStatus });
+      onNotify(`Moved "${task.title}" to ${nextStatus}.`, 'success');
+    } catch (err) {
+      onNotify(err.message || 'Failed to update status.', 'error');
     }
   };
 
@@ -80,21 +97,44 @@ export default function Dashboard({ onNotify }) {
               <Menu size={22} />
             </button>
             <div>
-              <h1 className="page-title">Task Dashboard</h1>
+              <h1 className="page-title">TaskFlow Studio</h1>
               <p className="page-subtitle">
-                Organize priorities, track progress, and hit your deadlines.
+                Prioritize work, cycle statuses in one click, and stay on schedule.
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={openCreateModal}
-          >
-            <Plus size={18} />
-            <span>New Task</span>
-          </button>
+          <div className="topbar-actions">
+            <div className="view-toggle" role="group" aria-label="Layout view">
+              <button
+                type="button"
+                className={`view-toggle-btn ${viewMode === 'grid' ? 'view-toggle-active' : ''}`}
+                onClick={() => setViewMode('grid')}
+                aria-label="Card view"
+                title="Card view"
+              >
+                <LayoutGrid size={16} />
+              </button>
+              <button
+                type="button"
+                className={`view-toggle-btn ${viewMode === 'table' ? 'view-toggle-active' : ''}`}
+                onClick={() => setViewMode('table')}
+                aria-label="Table view"
+                title="Table view"
+              >
+                <List size={16} />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={openCreateModal}
+            >
+              <Plus size={18} />
+              <span>New Task</span>
+            </button>
+          </div>
         </header>
 
         <main className="main-content">
@@ -112,8 +152,10 @@ export default function Dashboard({ onNotify }) {
             loading={loading}
             error={error}
             hasActiveFilters={hasActiveFilters}
+            viewMode={viewMode}
             onEdit={openEditModal}
             onDelete={(task) => setDeletingTask(task)}
+            onCycleStatus={handleCycleStatus}
             onCreateNew={openCreateModal}
             onClearFilters={clearFilters}
             onRetry={refetch}

@@ -5,7 +5,7 @@ const CARDS = [
     key: 'total',
     label: 'Total Tasks',
     icon: ListTodo,
-    tone: 'indigo',
+    tone: 'teal',
   },
   {
     key: 'pending',
@@ -17,7 +17,7 @@ const CARDS = [
     key: 'inProgress',
     label: 'In Progress',
     icon: Loader2,
-    tone: 'blue',
+    tone: 'cobalt',
   },
   {
     key: 'completed',
@@ -28,19 +28,34 @@ const CARDS = [
 ];
 
 export default function StatsCards({ stats }) {
+  const total = stats.total || 0;
+
   return (
     <section className="stats-grid" aria-label="Task summary statistics">
-      {CARDS.map(({ key, label, icon: Icon, tone }) => (
-        <article key={key} className={`stat-card stat-card-${tone}`}>
-          <div className="stat-card-content">
-            <span className="stat-label">{label}</span>
-            <strong className="stat-value">{stats[key] ?? 0}</strong>
-          </div>
-          <div className={`stat-icon stat-icon-${tone}`} aria-hidden="true">
-            <Icon size={22} />
-          </div>
-        </article>
-      ))}
+      {CARDS.map(({ key, label, icon: Icon, tone }) => {
+        const value = stats[key] ?? 0;
+        const share =
+          key === 'total'
+            ? 'All items'
+            : total > 0
+              ? `${Math.round((value / total) * 100)}% of total`
+              : '0% of total';
+
+        return (
+          <article key={key} className={`stat-card stat-card-${tone}`}>
+            <div className="stat-card-header">
+              <span className="stat-label">{label}</span>
+              <div className={`stat-icon stat-icon-${tone}`} aria-hidden="true">
+                <Icon size={18} />
+              </div>
+            </div>
+            <div className="stat-card-bottom">
+              <strong className="stat-value">{value}</strong>
+              <span className="stat-share">{share}</span>
+            </div>
+          </article>
+        );
+      })}
     </section>
   );
 }

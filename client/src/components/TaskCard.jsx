@@ -1,4 +1,4 @@
-import { Calendar, Clock, Pencil, Trash2 } from 'lucide-react';
+import { Calendar, Clock, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 
 function formatDate(dateString) {
   if (!dateString) return null;
@@ -25,27 +25,42 @@ const PRIORITY_CLASS = {
   High: 'badge-priority-high',
 };
 
+const CARD_PRIORITY_CLASS = {
+  Low: 'task-card-low',
+  Medium: 'task-card-medium',
+  High: 'task-card-high',
+};
+
 const STATUS_CLASS = {
   Pending: 'badge-status-pending',
   'In Progress': 'badge-status-progress',
   Completed: 'badge-status-completed',
 };
 
-export default function TaskCard({ task, onEdit, onDelete }) {
+export default function TaskCard({ task, onEdit, onDelete, onCycleStatus }) {
   const formattedDue = formatDate(task.dueDate);
   const formattedCreated = formatDate(task.createdAt);
   const overdue = isOverdue(task.dueDate, task.status);
 
   return (
-    <article className="task-card">
+    <article
+      className={`task-card ${CARD_PRIORITY_CLASS[task.priority] || ''}`}
+    >
       <div className="task-card-top">
         <div className="task-badges">
           <span className={`badge ${PRIORITY_CLASS[task.priority] || ''}`}>
             {task.priority}
           </span>
-          <span className={`badge ${STATUS_CLASS[task.status] || ''}`}>
-            {task.status}
-          </span>
+          <button
+            type="button"
+            className={`badge badge-interactive ${STATUS_CLASS[task.status] || ''}`}
+            onClick={() => onCycleStatus(task)}
+            title="Click to cycle status"
+            aria-label={`Change status from ${task.status}`}
+          >
+            <RefreshCw size={11} aria-hidden="true" />
+            <span>{task.status}</span>
+          </button>
         </div>
         <div className="task-actions">
           <button
@@ -55,7 +70,7 @@ export default function TaskCard({ task, onEdit, onDelete }) {
             aria-label={`Edit task ${task.title}`}
             title="Edit task"
           >
-            <Pencil size={16} />
+            <Pencil size={15} />
           </button>
           <button
             type="button"
@@ -64,7 +79,7 @@ export default function TaskCard({ task, onEdit, onDelete }) {
             aria-label={`Delete task ${task.title}`}
             title="Delete task"
           >
-            <Trash2 size={16} />
+            <Trash2 size={15} />
           </button>
         </div>
       </div>
@@ -86,14 +101,14 @@ export default function TaskCard({ task, onEdit, onDelete }) {
             {formattedDue
               ? overdue
                 ? `Overdue: ${formattedDue}`
-                : `Due: ${formattedDue}`
+                : `Due ${formattedDue}`
               : 'No due date'}
           </span>
         </span>
         {formattedCreated && (
           <span className="task-meta-item">
             <Clock size={14} aria-hidden="true" />
-            <span>Created {formattedCreated}</span>
+            <span>{formattedCreated}</span>
           </span>
         )}
       </div>

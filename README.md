@@ -216,10 +216,17 @@ Base URL: `http://localhost:5000/api`
 
 ## 11. Application Screenshots
 
-### TaskFlow Dashboard
-![TaskFlow Dashboard](./image.png)
+### 1. TaskFlow Studio Dashboard
+![TaskFlow Studio Dashboard](./Screenshots/dashboard.png)
 
-*(To add separate screenshots for Create, Edit, and Delete modals, place them in `Screenshots/` and update their paths here.)*
+### 2. Filtered / Empty State View
+![Filtered Empty State](./Screenshots/filtered-empty-state.png)
+
+### 3. Edit Task Modal
+![Edit Task Modal](./Screenshots/edit-task-modal.png)
+
+### 4. Delete Task Confirmation
+![Delete Task Confirmation](./Screenshots/delete-task-modal.jpg)
 
 ---
 
